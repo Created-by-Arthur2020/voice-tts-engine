@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice TTS — minimal integration example</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; }
+  textarea { width: 100%; min-height: 120px; padding: 10px; font-family: inherit; font-size: 15px; }
+  select, button { padding: 8px 14px; font-family: inherit; font-size: 14px; margin-top: 10px; }
+  button { background: #0d6efd; color: white; border: 0; border-radius: 4px; cursor: pointer; }
+  button:disabled { background: #888; cursor: wait; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+  label { font-weight: 600; }
+  audio { width: 100%; margin-top: 16px; }
+  .status { margin-top: 10px; color: #666; font-size: 13px; min-height: 1.2em; }
+</style>
+</head>
+<body>
+
+<h1>Voice TTS — drop-in example</h1>
+<p>Minimal frontend integration for the <code>/api/tts</code> endpoint. Customize freely.</p>
+
+<textarea id="text">Good evening Arthur. This is a working integration example. Press play to hear it spoken.</textarea>
+
+<div class="row">
+  <label for="voice">Voice:</label>
+  <select id="voice">
+    <optgroup label="Kokoro (high quality)">
+      <option value="kokoro-af_bella">Bella — US female, warm</option>
+      <option value="kokoro-bf_isabella">Isabella — UK female, refined</option>
+      <option value="kokoro-bf_emma">Emma — UK female, polished</option>
+      <option value="kokoro-af_nova">Nova — US female, bright</option>
+      <option value="kokoro-af_heart">Heart — US female, expressive</option>
+      <option value="kokoro-af_sky">Sky — US female, calm</option>
+      <option value="kokoro-am_michael">Michael — US male, warm</option>
+      <option value="kokoro-bm_george">George — UK male, posh</option>
+    </optgroup>
+    <optgroup label="Piper (faster, lower quality)">
+      <option value="piper-alan">Alan — UK male</option>
+      <option value="piper-ryan">Ryan — US male</option>
+    </optgroup>
+  </select>
+</div>
+
+<div class="row">
+  <button id="speak">Speak</button>
+  <button id="stop" disabled>Stop</button>
+</div>
+
+<div class="status" id="status"></div>
+
+<audio id="player" controls></audio>
+
+<script>
+  const els = {
+    text: document.getElementById('text'),
+    voice: document.getElementById('voice'),
+    speak: document.getElementById('speak'),
+    stop: document.getElementById('stop'),
+    status: document.getElementById('status'),
+    player: document.getElementById('player'),
+  };
+
+  let currentUrl = null;
+
+  async function speak() {
+    const text = els.text.value.trim();
+    if (!text) {
+      els.status.textContent = 'Enter some text first.';
+      return;
+    }
+    els.speak.disabled = true;
+    els.stop.disabled = false;
+    els.status.textContent = 'Synthesizing…';
+    const t0 = performance.now();
+
+    try {
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, voice: els.voice.value }),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
+      const blob = await res.blob();
+      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      currentUrl = URL.createObjectURL(blob);
+      els.player.src = currentUrl;
+      await els.player.play();
+      const ms = Math.round(performance.now() - t0);
+      els.status.textContent = `Done in ${ms}ms · ${(blob.size / 1024).toFixed(0)} KB WAV`;
+    } catch (err) {
+      console.error(err);
+      els.status.textContent = `Error: ${err.message}`;
+    } finally {
+      els.speak.disabled = false;
+      els.stop.disabled = true;
+    }
+  }
+
+  function stop() {
+    els.player.pause();
+    els.player.currentTime = 0;
+    els.stop.disabled = true;
+    els.speak.disabled = false;
+    els.status.textContent = 'Stopped.';
+  }
+
+  els.speak.addEventListener('click', speak);
+  els.stop.addEventListener('click', stop);
+  els.player.addEventListener('ended', () => {
+    els.stop.disabled = true;
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Ignore downloaded models — they are large and re-downloadable via install.sh
+*.onnx
+*.onnx.json
+voices-*.bin
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*~
+
+# Generated test files
+/tmp/test-*.wav
+*.wav
+!docs/**/*.wav

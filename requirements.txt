@@ -1,0 +1,8 @@
+# Pinned for reproducibility. Update periodically and re-test.
+# Last verified: 2026-04-25 on Python 3.12, Ubuntu 24.04
+piper-tts
+kokoro-onnx
+soundfile
+# Transitive but worth declaring for audit:
+# - onnxruntime (pulled by kokoro-onnx; Microsoft, MIT)
+# - numpy (pulled by both; BSD)
