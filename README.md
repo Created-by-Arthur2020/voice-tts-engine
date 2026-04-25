@@ -39,7 +39,7 @@ This package gives you **near-commercial voice quality entirely on your own infr
 
 ```bash
 # 1. Clone and install (Ubuntu / Debian)
-git clone https://github.com/your-org/voice-tts-engine.git
+git clone https://github.com/Created-by-Arthur2020/voice-tts-engine.git
 cd voice-tts-engine
 sudo bash scripts/install.sh
 
